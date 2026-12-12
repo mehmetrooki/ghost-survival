@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Survival - Delete your account</title>
+<meta name="theme-color" content="#06090d">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="TemplateData/favicon.png">
+<style>
+  @font-face { font-family: "Metamorphous"; src: url("TemplateData/Metamorphous.ttf") format("truetype"); font-display: swap; }
+  :root { --ink: #06090d; --panel: #0d1418; --gold: #ecc46e; --parch: #e2d8c0; --teal: #4fe0cf; --dim: #a3aeac; --red: #f07670; }
+  html { background: var(--ink); }
+  body { margin: 0 auto; max-width: 620px; padding: 24px 16px 48px; color: var(--parch); background: var(--ink);
+    font: 16px/1.6 Georgia, "Times New Roman", serif; }
+  h1 { font-family: "Metamorphous", Georgia, serif; font-weight: 400; color: var(--gold); font-size: 28px; line-height: 1.3; margin: 8px 0 4px; }
+  a { color: var(--teal); }
+  .langs, .note { color: var(--dim); font-size: 14px; }
+  label { display: block; margin: 16px 0 4px; color: var(--gold); }
+  input { box-sizing: border-box; width: 100%; padding: 12px; font: inherit; color: var(--parch); background: var(--panel);
+    border: 1px solid rgba(236, 196, 110, .45); border-radius: 4px; }
+  button { margin-top: 20px; width: 100%; padding: 14px; font: 18px "Metamorphous", Georgia, serif; color: #fff; cursor: pointer;
+    background: #4a1514; border: 1px solid var(--red); border-radius: 4px; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { min-height: 48px; margin-top: 16px; }
+  .err { color: var(--red); } .ok { color: var(--teal); }
+</style>
+</head>
+<body>
+<p class="langs"><a href="#" data-lang="en">English</a> · <a href="#" data-lang="tr">Türkçe</a> · <a href="./">Ghost Survival</a> · <a href="privacy.html">Privacy</a></p>
+<h1 data-en="Delete your Ghost Survival account" data-tr="Ghost Survival hesabını sil"></h1>
+<p data-en="Sign in with the email and password of your account. The account and the progress saved in it (gold, heroes, quests, power-ups, settings) are deleted at once and for good; nothing is kept. A guest save on a device is not touched: uninstalling the game removes it."
+   data-tr="Hesabının mail ve şifresiyle giriş yap. Hesap ve içinde kayıtlı ilerleme (altın, kahramanlar, görevler, güçlendirmeler, ayarlar) hemen ve tamamen silinir; hiçbir şey saklanmaz. Bir cihazdaki misafir kaydına dokunulmaz: oyunu kaldırmak onu siler."></p>
+<p class="note" data-en="You can also delete the account inside the game: main menu → the account button → DELETE ACCOUNT."
+   data-tr="Hesabı oyunun içinden de silebilirsin: ana menü → hesap butonu → HESABI SİL."></p>
+<form id="form" autocomplete="on">
+  <label for="email" data-en="Email" data-tr="Mail"></label>
+  <input id="email" type="email" autocomplete="username" required>
+  <label for="password" data-en="Password" data-tr="Şifre"></label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <button id="go" type="submit" data-en="DELETE MY ACCOUNT AND PROGRESS" data-tr="HESABIMI VE İLERLEMEMİ SİL"></button>
+</form>
+<p id="status" role="status"></p>
+<p class="note"><a href="#" id="forgot" data-en="Forgot your password? Send a reset link to the email above." data-tr="Şifreni mi unuttun? Yukarıdaki maile sıfırlama bağlantısı gönder."></a></p>
+<script>
+(function () {
+  // the same public Firebase web key the game uses; the database rules let only the signed-in owner delete a save
+  var KEY = "AIzaSyDDDlMoDwM_XgKAr2vU_WZh6KJLXmMQU68", PROJECT = "ghost-survival-8006c";
+  var lang = (navigator.language || "en").toLowerCase().indexOf("tr") === 0 ? "tr" : "en";
+  var T = {
+    en: { sure: "Delete this account and all of its progress for good? This cannot be undone.", working: "Deleting...", done: "Your account and its progress were deleted.",
+          wrong: "Wrong email or password.", many: "Too many tries. Wait a little and try again.", net: "No connection. Try again.", fail: "Something went wrong: ",
+          reset: "If this email has an account, a link to set a new password is on its way. Check the spam folder too.", email: "Write the email first." },
+    tr: { sure: "Bu hesap ve tüm ilerlemesi tamamen silinsin mi? Bu geri alınamaz.", working: "Siliniyor...", done: "Hesabın ve ilerlemesi silindi.",
+          wrong: "Mail ya da şifre yanlış.", many: "Çok fazla deneme oldu. Biraz bekleyip yeniden dene.", net: "Bağlantı yok. Yeniden dene.", fail: "Bir şeyler ters gitti: ",
+          reset: "Bu mailin bir hesabı varsa, yeni şifre belirleme bağlantısı gönderildi. Spam klasörüne de bak.", email: "Önce maili yaz." }
+  };
+  function paint() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-en]").forEach(function (e) { e.textContent = e.getAttribute("data-" + lang); });
+  }
+  document.querySelectorAll("[data-lang]").forEach(function (a) {
+    a.addEventListener("click", function (ev) { ev.preventDefault(); lang = a.getAttribute("data-lang"); paint(); });
+  });
+  paint();
+  var status = document.getElementById("status"), go = document.getElementById("go");
+  function say(text, cls) { status.textContent = text; status.className = cls || ""; }
+  function post(op, body, extra) {
+    return fetch("https://identitytoolkit.googleapis.com/v1/accounts:" + op + "?key=" + KEY, {
+      method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, extra || {}), body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j.error && j.error.message) || ("HTTP " + r.status)); return j; }); });
+  }
+  function explain(e) {
+    var m = String(e && e.message || e);
+    if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(m)) return T[lang].wrong;
+    if (/TOO_MANY_ATTEMPTS/.test(m)) return T[lang].many;
+    if (/Failed to fetch|NetworkError/.test(m)) return T[lang].net;
+    return T[lang].fail + m;
+  }
+  document.getElementById("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!confirm(T[lang].sure)) return;
+    var email = document.getElementById("email").value.trim(), pw = document.getElementById("password");
+    go.disabled = true; say(T[lang].working);
+    post("signInWithPassword", { email: email, password: pw.value, returnSecureToken: true }).then(function (who) {
+      pw.value = "";
+      var doc = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/saves/" + who.localId;
+      return fetch(doc, { method: "DELETE", headers: { Authorization: "Bearer " + who.idToken } }).then(function (r) {
+        if (!r.ok && r.status !== 404) throw new Error("save HTTP " + r.status);
+        return post("delete", { idToken: who.idToken });
+      });
+    }).then(function () { say(T[lang].done, "ok"); }, function (e) { say(explain(e), "err"); go.disabled = false; });
+  });
+  document.getElementById("forgot").addEventListener("click", function (ev) {
+    ev.preventDefault();
+    var email = document.getElementById("email").value.trim();
+    if (!email) { say(T[lang].email, "err"); return; }
+    post("sendOobCode", { requestType: "PASSWORD_RESET", email: email }, { "X-Firebase-Locale": lang })
+      .then(function () { say(T[lang].reset, "ok"); }, function (e) { say(explain(e), "err"); });
+  });
+})();
+</script>
+</body>
+</html>

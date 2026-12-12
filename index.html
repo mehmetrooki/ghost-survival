@@ -24,7 +24,7 @@
     <h1>Ghost Survival</h1>
     <p class="tagline" id="tagline"></p>
     <div id="actions"></div>
-    <p class="version">v1.25 · <a id="privacy" href="privacy.html"></a></p>
+    <p class="version">v1.26 · <a id="privacy" href="privacy.html"></a></p>
   </div>
 </main>
 
@@ -150,13 +150,13 @@
 
   var buildUrl = "Build";
   var config = {
-    dataUrl: buildUrl + "/387931db8113fd061e4b46524a84c016.data.unityweb",
-    frameworkUrl: buildUrl + "/2f6e9b1ee401ec211db0b1a8d45d650c.framework.js.unityweb",
-    codeUrl: buildUrl + "/0c78a9fc7506bb14a954c1512ea9807d.wasm.unityweb",
+    dataUrl: buildUrl + "/fe1e809684dbee4a3a1f1ed51ac150e4.data.unityweb",
+    frameworkUrl: buildUrl + "/816ec37cd424ffd93bf7308f94fb2fd4.framework.js.unityweb",
+    codeUrl: buildUrl + "/4e24d7a0ef79ae449d21a4d5c8c92c8e.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "GhostSurvival",
-    productVersion: "1.25",
+    productVersion: "1.26",
     // full device resolution costs a lot of fill rate on 3x phone screens; 2x stays sharp
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     showBanner: function (message, type) { if (type === "error") fail(message); else console.warn(message); },
@@ -181,7 +181,7 @@
       root.requestFullscreen({ navigationUI: "hide" }).catch(function () {});
     }
     var script = document.createElement("script");
-    script.src = buildUrl + "/6710f1535fa3a7263d1c74a3eff12a0f.loader.js";
+    script.src = buildUrl + "/9eae00114b7bdc30c70969c037b9712e.loader.js";
     script.onload = function () {
       // ask the browser to keep this page's storage (the save) even when the phone runs short of space
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { }
