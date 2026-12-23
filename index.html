@@ -24,7 +24,7 @@
     <h1>Ghost Survival</h1>
     <p class="tagline" id="tagline"></p>
     <div id="actions"></div>
-    <p class="version">v1.29 · <a id="privacy" href="privacy.html"></a></p>
+    <p class="version">v1.30 · <a id="privacy" href="privacy.html"></a></p>
   </div>
 </main>
 
@@ -50,7 +50,7 @@
   "use strict";
   // Android players get the app from the release; iPhones play this page and keep it as a home-screen app.
   var APK_URL = "https://github.com/mehmetrooki/ghost-survival/releases/latest/download/GhostSurvival.apk";
-  var BUILD_MB = "102", APK_MB = "248";
+  var BUILD_MB = "103", APK_MB = "253";
   var SHARE = '<svg class="share" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 2v13M5.5 6.5 10 2l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10H3v12h14V10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
   var TEXT = {
     en: {
@@ -150,13 +150,13 @@
 
   var buildUrl = "Build";
   var config = {
-    dataUrl: buildUrl + "/7ad69fa2c24705867813bd21414f0627.data.unityweb",
-    frameworkUrl: buildUrl + "/7453a6d96eefaefda853f523b3e1e2fa.framework.js.unityweb",
-    codeUrl: buildUrl + "/88f026105b4b3833664780746db16666.wasm.unityweb",
+    dataUrl: buildUrl + "/805736aa3617fa88f141d3e79d25c9b6.data.unityweb",
+    frameworkUrl: buildUrl + "/9ceced44f73df2a390e0c4a66e8bbb1c.framework.js.unityweb",
+    codeUrl: buildUrl + "/f525e0b68ed03339d30a24d5ee7e610c.wasm.unityweb",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "GhostSurvival",
-    productVersion: "1.29",
+    productVersion: "1.30",
     // full device resolution costs a lot of fill rate on 3x phone screens; 2x stays sharp
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
     showBanner: function (message, type) { if (type === "error") fail(message); else console.warn(message); },
@@ -181,7 +181,7 @@
       root.requestFullscreen({ navigationUI: "hide" }).catch(function () {});
     }
     var script = document.createElement("script");
-    script.src = buildUrl + "/eabe77f17e79cd62d4c06645356f1c02.loader.js";
+    script.src = buildUrl + "/eec3eb123586a174a20ab44a31c415ec.loader.js";
     script.onload = function () {
       // ask the browser to keep this page's storage (the save) even when the phone runs short of space
       try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { }
