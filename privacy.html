@@ -47,19 +47,21 @@
 <ul>
   <li><b>Unity Authentication</b> signs the game in anonymously and gives this installation a random player ID. It is not linked to your name, email address or phone number.</li>
   <li><b>Unity Relay</b> passes the game data between the players in the room. To connect you it processes your IP address, from which an approximate location can be derived, and records connection and performance data about the session. Unity keeps Relay's personal data for 30 days.</li>
+  <li><b>Unity In-App Purchasing</b>, the library behind the shop (section 4), starts together with these services. It sends Unity a random ID of this installation, your player ID, basic device and app information, and diagnostics. No purchase is involved.</li>
   <li>The players in your room see your player name and your hero. The game has no chat.</li>
 </ul>
 <p>Unity processes this data to provide the service: <a href="https://unity.com/legal/game-player-and-app-user-privacy-policy">Unity's privacy policy for game players</a>. If you never use rooms, the game sends none of this.</p>
 <p>The browser version is served by GitHub Pages. Like any web host, GitHub processes visitors' IP addresses to deliver the page: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
 
 <h2>4. Purchases (optional)</h2>
-<p>The app from Google Play or the App Store offers passes and other items for money. The browser and Windows versions and the APK from the web page sell nothing. When you open the shop:</p>
+<p>The app from Google Play or the App Store offers passes and other items for money. The browser and Windows versions and the APK from the web page sell nothing. When you open the shop, and at launch if you have bought something before:</p>
 <ul>
   <li><b>Google Play</b> or <b>Apple</b> handles the payment. We never see your card or bank details.</li>
   <li>The game uses <b>Unity In-App Purchasing</b>, operated by Unity Technologies. For each purchase it sends Unity a record: the item, its price, the order number and receipt, a random ID of this installation, basic device information (such as model and system version) and your IP address. Unity uses it to run and measure the purchasing service: <a href="https://unity.com/legal/game-player-and-app-user-privacy-policy">Unity's privacy policy for game players</a>.</li>
+  <li>Unity In-App Purchasing also sends Unity <b>diagnostics and crash logs</b>: how the purchasing service performs, and the errors and crashes it records. They are used to keep the service working and to measure it.</li>
   <li>Which passes you have, until when, and the order numbers are kept in your save, and in your account's cloud save if you are signed in.</li>
 </ul>
-<p>If you never open the shop, the game sends none of this.</p>
+<p>If you never buy anything, there is no purchase record. If you use neither the shop nor rooms, the game sends none of this.</p>
 
 <h2>5. Security</h2>
 <p>Connections to the stores, to Firebase and to Unity's services are encrypted (TLS and secure WebSockets).</p>
@@ -100,19 +102,21 @@
 <ul>
   <li><b>Unity Authentication</b> oyunu anonim olarak oturum açtırır ve bu kuruluma rastgele bir oyuncu kimliği verir. Bu kimlik adınla, e-posta adresinle ya da telefon numaranla bağlantılı değildir.</li>
   <li><b>Unity Relay</b> oyun verisini odadaki oyuncular arasında iletir. Seni bağlamak için IP adresini işler (IP adresinden yaklaşık konum çıkarılabilir) ve oturumun bağlantı ve performans verilerini kaydeder. Unity, Relay'in kişisel verilerini 30 gün saklar.</li>
+  <li>Mağazanın kullandığı <b>Unity In-App Purchasing</b> kitaplığı (4. bölüm) bu servislerle birlikte başlar. Unity'ye bu kurulumun rastgele kimliğini, oyuncu kimliğini, temel cihaz ve uygulama bilgisini ve teşhis verisini gönderir. Bunun satın almayla ilgisi yoktur.</li>
   <li>Odadaki oyuncular oyuncu adını ve kahramanını görür. Oyunda sohbet yoktur.</li>
 </ul>
 <p>Unity bu verileri hizmeti sağlamak için işler: <a href="https://unity.com/legal/game-player-and-app-user-privacy-policy">Unity'nin oyuncular için gizlilik politikası</a>. Hiç oda kullanmazsan oyun bunların hiçbirini göndermez.</p>
 <p>Tarayıcı sürümünü GitHub Pages sunar. Her web sunucusu gibi GitHub da sayfayı ulaştırmak için ziyaretçilerin IP adresini işler: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub gizlilik bildirimi</a>.</p>
 
 <h2>4. Satın almalar (isteğe bağlı)</h2>
-<p>Google Play ya da App Store'dan indirilen uygulama para karşılığı pass ve benzeri ürünler sunar. Tarayıcı ve Windows sürümleri ile web sayfasındaki APK hiçbir şey satmaz. Mağazayı açtığında:</p>
+<p>Google Play ya da App Store'dan indirilen uygulama para karşılığı pass ve benzeri ürünler sunar. Tarayıcı ve Windows sürümleri ile web sayfasındaki APK hiçbir şey satmaz. Mağazayı açtığında ve daha önce bir şey satın aldıysan oyun açılırken:</p>
 <ul>
   <li>Ödemeyi <b>Google Play</b> ya da <b>Apple</b> alır. Kart ya da banka bilgilerini biz hiç görmeyiz.</li>
   <li>Oyun, Unity Technologies'in işlettiği <b>Unity In-App Purchasing</b>'i kullanır. Her satın alma için Unity'ye bir kayıt gönderir: ürün, fiyatı, sipariş numarası ve makbuzu, bu kurulumun rastgele kimliği, temel cihaz bilgisi (model ve sistem sürümü gibi) ve IP adresin. Unity bunu satın alma hizmetini çalıştırmak ve ölçmek için kullanır: <a href="https://unity.com/legal/game-player-and-app-user-privacy-policy">Unity'nin oyuncular için gizlilik politikası</a>.</li>
+  <li>Unity In-App Purchasing, Unity'ye <b>teşhis verisi ve kilitlenme günlükleri</b> de gönderir: satın alma hizmetinin nasıl çalıştığı ve kaydettiği hatalar ile kilitlenmeler. Bunlar hizmetin çalışmasını sağlamak ve onu ölçmek için kullanılır.</li>
   <li>Hangi pass'lere ne zamana kadar sahip olduğun ve sipariş numaraları kaydında, giriş yaptıysan hesabının bulut kaydında da tutulur.</li>
 </ul>
-<p>Mağazayı hiç açmazsan oyun bunların hiçbirini göndermez.</p>
+<p>Hiçbir şey satın almazsan satın alma kaydı oluşmaz. Mağazayı da odaları da kullanmazsan oyun bunların hiçbirini göndermez.</p>
 
 <h2>5. Güvenlik</h2>
 <p>Mağazalara, Firebase'e ve Unity servislerine giden bağlantılar şifrelidir (TLS ve güvenli WebSocket).</p>
