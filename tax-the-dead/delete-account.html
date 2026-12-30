@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax the Dead: Idle RPG - Delete your account</title>
+<meta name="theme-color" content="#0e0a1c">
+<meta name="robots" content="noindex">
+<style>
+  :root { --night: #0e0a1c; --panel: #1b1533; --gold: #f5c04a; --text: #ece6f5; --soft: #b3a9c9; --link: #7fd6ff; --red: #ff8a80; --green: #86e08a; }
+  html { background: var(--night); }
+  body { margin: 0 auto; max-width: 620px; padding: 24px 16px 56px; color: var(--text); background: var(--night);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 8px 0 4px; color: var(--gold); }
+  a { color: var(--link); }
+  .soft { color: var(--soft); font-size: 14px; }
+  label { display: block; margin: 16px 0 4px; color: var(--gold); }
+  input { box-sizing: border-box; width: 100%; padding: 12px; font: inherit; color: var(--text); background: var(--panel); border: 1px solid rgba(245, 192, 74, .45); border-radius: 8px; }
+  button { font: inherit; cursor: pointer; }
+  #go { margin-top: 20px; width: 100%; padding: 14px; font-weight: 600; color: #fff; background: #a5282c; border: 0; border-radius: 8px; }
+  #go:disabled { opacity: .5; cursor: default; }
+  .plain { padding: 0; color: var(--link); background: none; border: 0; text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #status { min-height: 48px; margin-top: 16px; } .err { color: var(--red); } .ok { color: var(--green); }
+</style>
+</head>
+<body>
+<p class="soft"><button class="plain" type="button" data-lang="en">English</button> · <button class="plain" type="button" data-lang="tr">Türkçe</button> · <a href="privacy.html" data-en="Privacy policy" data-tr="Gizlilik politikası"></a></p>
+<h1 data-en="Delete your Tax the Dead: Idle RPG account" data-tr="Tax the Dead: Idle RPG hesabını sil"></h1>
+<p data-en="Sign in with the email and password of your account. The account, your email address and the progress saved with it are deleted at once and for good. The progress on your phone is not touched: uninstalling the game removes it."
+   data-tr="Hesabının maili ve şifresiyle giriş yap. Hesap, mail adresin ve hesaptaki ilerleme hemen ve kalıcı olarak silinir. Telefonundaki ilerlemeye dokunulmaz: onu oyunu kaldırmak siler."></p>
+<p class="soft" data-en="In the game: Settings → Account → Delete the account." data-tr="Oyunun içinden: Ayarlar → Hesap → Hesabı sil."></p>
+<form id="form">
+  <label for="email" data-en="Email" data-tr="Mail"></label>
+  <input id="email" type="email" autocomplete="username" required>
+  <label for="password" data-en="Password" data-tr="Şifre"></label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <button id="go" type="submit" data-en="Delete my account and its progress" data-tr="Hesabımı ve ilerlemesini sil"></button>
+</form>
+<p id="status" role="status"></p>
+<p><button class="plain" type="button" id="forgot" data-en="Forgot your password? Send a link to the email above." data-tr="Şifreni mi unuttun? Yukarıdaki maile bağlantı gönder."></button></p>
+<script>
+(function () {
+  // the web key and the project of Core/Account.cs; they only name the project, the database rules guard the saves
+  var KEY = "AIzaSyBnlpVNdeg1y2-fGj3Z-s3Qkoq7LMirIrU", PROJECT = "tax-the-dead";
+  var lang = /^tr/i.test(navigator.language || "") ? "tr" : "en", $ = function (id) { return document.getElementById(id); };
+  var T = {
+    en: { sure: "Delete this account and its progress for good? This cannot be undone.", working: "Deleting...", done: "Your account and its progress are deleted.", wrong: "Email or password is wrong.", many: "Too many tries. Wait a little and try again.",
+          net: "No connection. Try again.", fail: "That did not work: ", sent: "If this email has an account, a mail with a link is on its way. Look into the spam folder too.", email: "Type the email first.", off: "There are no accounts yet." },
+    tr: { sure: "Bu hesap ve ilerlemesi kalıcı olarak silinsin mi? Bu işlem geri alınamaz.", working: "Siliniyor...", done: "Hesabın ve ilerlemesi silindi.", wrong: "Mail ya da şifre yanlış.", many: "Çok fazla deneme oldu. Biraz bekleyip yeniden dene.",
+          net: "Bağlantı yok. Yeniden dene.", fail: "Olmadı: ", sent: "Bu mailin hesabı varsa bağlantı içeren bir mail gönderildi. Spam klasörüne de bak.", email: "Önce maili yaz.", off: "Henüz hesap yok." }
+  };
+  function paint() { document.documentElement.lang = lang; document.querySelectorAll("[data-en]").forEach(function (e) { e.textContent = e.getAttribute("data-" + lang); }); }
+  document.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { lang = b.getAttribute("data-lang"); paint(); }); });
+  paint();
+  function say(text, cls) { $("status").textContent = text; $("status").className = cls || ""; }
+  function ask(url, options) {
+    return fetch(url, options).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok && !(options.method === "DELETE" && r.status === 404)) throw new Error(j.error && j.error.message || "HTTP " + r.status); return j; }); });
+  }
+  function auth(what, body, headers) { return ask("https://identitytoolkit.googleapis.com/v1/accounts:" + what + "?key=" + KEY, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers || {}), body: JSON.stringify(body) }); }
+  function explain(e) {
+    var m = String(e && e.message || e), t = T[lang];
+    return /INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL/.test(m) ? t.wrong : /TOO_MANY_ATTEMPTS/.test(m) ? t.many : /Failed to fetch|NetworkError|Load failed/.test(m) ? t.net : t.fail + m;
+  }
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault(); if (!KEY) return say(T[lang].off, "err"); if (!confirm(T[lang].sure)) return;
+    $("go").disabled = true; say(T[lang].working); var me;
+    auth("signInWithPassword", { email: $("email").value.trim(), password: $("password").value, returnSecureToken: true })
+      .then(function (r) { me = r; return ask("https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/saves/" + me.localId, { method: "DELETE", headers: { Authorization: "Bearer " + me.idToken } }); })
+      .then(function () { return auth("delete", { idToken: me.idToken }); })
+      .then(function () { $("form").reset(); say(T[lang].done, "ok"); }, function (e) { say(explain(e), "err"); })
+      .then(function () { $("go").disabled = false; });
+  });
+  $("forgot").addEventListener("click", function () {
+    var mail = $("email").value.trim(); if (!KEY) return say(T[lang].off, "err"); if (!mail) return say(T[lang].email, "err");
+    auth("sendOobCode", { requestType: "PASSWORD_RESET", email: mail }, { "X-Firebase-Locale": lang }).then(function () { say(T[lang].sent, "ok"); }, function (e) { if (/EMAIL_NOT_FOUND/.test(e.message)) say(T[lang].sent, "ok"); else say(explain(e), "err"); });
+  });
+})();
+</script>
+</body>
+</html>
