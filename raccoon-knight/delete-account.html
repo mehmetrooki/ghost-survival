@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com">
+<title>Raccoon Knight: Idle RPG – Delete your account</title>
+<style>
+  :root { color-scheme: light dark; --back: #fff8ea; --ink: #2a1b38; --soft: #6b5a78; --link: #0b6e66; --line: #e3d5bf }
+  @media (prefers-color-scheme: dark) { :root { --back: #1f1429; --ink: #f6ecdc; --soft: #b9a9c6; --link: #5fd6c9; --line: #43325a } }
+  body { margin: 0; background: var(--back); color: var(--ink); font: 17px/1.6 system-ui, sans-serif }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 20px 60px }
+  nav { display: flex; gap: 20px; font-weight: 600 }
+  a { color: var(--link) }
+  h1 { margin: 28px 0 4px; font-size: 30px; line-height: 1.2 }
+  h2 { margin: 26px 0 4px; font-size: 19px }
+  p { margin: 0 }
+  .app { color: var(--soft) }
+  article + article { margin-top: 48px; padding-top: 12px; border-top: 2px solid var(--line) }
+  label { display: block; margin: 18px 0 4px; font-weight: 600 }
+  input, main button.big { box-sizing: border-box; width: 100%; min-height: 48px; padding: 8px 12px; font: inherit; color: inherit; background: none; border: 2px solid var(--soft); border-radius: 12px }
+  main button.big { margin-top: 20px; font-weight: 700; color: #fff; background: #b3261e; border-color: #b3261e; cursor: pointer } button:disabled { opacity: .5 }
+  button.link { padding: 0; font: inherit; color: var(--link); background: none; border: 0; text-decoration: underline; cursor: pointer }
+  #said { min-height: 54px; margin: 14px 0 0; font-weight: 600 } .bad { color: #d3423a } p + p { margin-top: 10px }
+</style>
+</head>
+<body>
+<main>
+  <nav><button class="link" type="button" data-lang="en" lang="en">English</button><button class="link" type="button" data-lang="tr" lang="tr">Türkçe</button></nav>
+  <h1 data-w="head">Delete your account</h1>
+  <p class="app" data-w="app">Raccoon Knight: Idle RPG</p>
+  <p data-w="what">Sign in below. Your account, your e-mail address and the save in your account are deleted right away and cannot be brought back. The progress on your phone stays; removing the game deletes that.</p>
+  <p data-w="game">You can also do this in the game: Settings &gt; Account &gt; Delete account.</p>
+  <form id="form">
+    <label for="email" data-w="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="password" data-w="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button id="go" class="big" data-w="go">Delete my account and my save</button>
+  </form>
+  <p id="said" role="status"></p>
+  <p><button id="forgot" class="link" type="button" data-w="forgot">Forgot password</button></p>
+  <p class="app" data-w="keep">Google, whose Firebase service stores the accounts, removes the last copies of your sign-in data from its backups within 180 days.</p>
+</main>
+<script>
+(function script(KEY, PROJECT, HOSTS, WORDS) {
+  const $ = id => document.getElementById(id)
+  let lang = /^tr\b/i.test(navigator.language) ? 'tr' : 'en', busy = false
+  const say = (text, bad) => { $('said').textContent = text; $('said').className = bad ? 'bad' : '' }
+  const paint = () => {
+    const w = WORDS[lang]
+    document.documentElement.lang = lang; document.title = w.app + ' – ' + w.head
+    for (const e of document.querySelectorAll('[data-w]')) e.textContent = w[e.dataset.w]
+    say('')
+  }
+  for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { lang = b.dataset.lang; paint() })
+  const ask = async (url, o) => {
+    let r
+    try { r = await fetch(url, o) } catch { throw new Error('network') }
+    const answer = await r.json().catch(() => ({}))
+    if (!r.ok) throw Object.assign(new Error(answer.error?.message ?? 'HTTP ' + r.status), { status: r.status })
+    return answer
+  }
+  const account = (op, body, headers) => ask(`https://${HOSTS[0]}/v1/accounts:${op}?key=${KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) })
+  const run = async act => {
+    if (busy) return
+    busy = true; $('go').disabled = true; say(WORDS[lang].wait)
+    try { say(await act()) } catch (e) {
+      const m = e.message, w = WORDS[lang]
+      say(m === 'network' ? w.network : /^(INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL)/.test(m) ? w.wrong : /^TOO_MANY/.test(m) ? w.many : w.other, true)
+    } finally { busy = false; $('go').disabled = false }
+  }
+  $('form').addEventListener('submit', e => {
+    e.preventDefault()
+    const email = $('email').value.trim(), password = $('password').value
+    if (!email || !password || !confirm(WORDS[lang].sure)) return
+    void run(async () => {
+      const who = await account('signInWithPassword', { email, password, returnSecureToken: true })
+      $('password').value = ''
+      // First the save, then the account: without the account nobody could reach the save any more.
+      await ask(`https://${HOSTS[2]}/v1/projects/${PROJECT}/databases/(default)/documents/saves/${who.localId}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + who.idToken } }).catch(e => { if (e.status !== 404) throw e })
+      await account('delete', { idToken: who.idToken })
+      return WORDS[lang].done
+    })
+  })
+  $('forgot').addEventListener('click', () => {
+    const email = $('email').value.trim()
+    if (!email) return say(WORDS[lang].need, true)
+    void run(async () => { await account('sendOobCode', { requestType: 'PASSWORD_RESET', email }, { 'X-Firebase-Locale': lang }).catch(e => { if (!/^EMAIL_NOT_FOUND/.test(e.message)) throw e }); return WORDS[lang].sent })
+  })
+  paint()
+})("AIzaSyDyCasYOsuRgH3suw541OYiOh7eLD7xQSE", "raccoon-knight", ["identitytoolkit.googleapis.com","securetoken.googleapis.com","firestore.googleapis.com"], {"en":{"name":"English","head":"Delete your account","what":"Sign in below. Your account, your e-mail address and the save in your account are deleted right away and cannot be brought back. The progress on your phone stays; removing the game deletes that.","game":"You can also do this in the game: Settings > Account > Delete account.","keep":"Google, whose Firebase service stores the accounts, removes the last copies of your sign-in data from its backups within 180 days.","go":"Delete my account and my save","sure":"Delete this account and its save for good?","app":"Raccoon Knight: Idle RPG","email":"E-mail","password":"Password","forgot":"Forgot password","sent":"If this address has an account, a link for a new password is on its way. Check your spam folder too.","need":"Enter your e-mail address first.","wait":"Please wait…","done":"Your account and the save in it were deleted.","wrong":"Wrong e-mail address or password.","many":"Too many tries. Wait a little and try again.","network":"No connection. Check your internet and try again.","other":"Something went wrong. Try again in a little while."},"tr":{"name":"Türkçe","head":"Hesabını sil","what":"Aşağıdan giriş yap. Hesabın, e-posta adresin ve hesabındaki kayıt hemen silinir, geri getirilemez. Telefonundaki ilerleme kalır; onu oyunu kaldırmak siler.","game":"Bunu oyunun içinden de yapabilirsin: Ayarlar > Hesap > Hesabı sil.","keep":"Hesapları saklayan Firebase hizmetinin sahibi Google, giriş bilgilerinin son kopyalarını yedeklerinden en geç 180 gün içinde kaldırır.","go":"Hesabımı ve kaydımı sil","sure":"Bu hesap ve kaydı tamamen silinsin mi?","app":"Rakun Şövalye: Idle RPG","email":"E-posta","password":"Şifre","forgot":"Şifremi unuttum","sent":"Bu adresin bir hesabı varsa yeni şifre bağlantısı yolda. İstenmeyen e-postalara da bak.","need":"Önce e-posta adresini yaz.","wait":"Bekle…","done":"Hesabın ve içindeki kayıt silindi.","wrong":"E-posta ya da şifre yanlış.","many":"Çok fazla deneme oldu. Biraz bekleyip yeniden dene.","network":"Bağlantı yok. İnterneti kontrol edip yeniden dene.","other":"Bir şeyler ters gitti. Biraz sonra yeniden dene."}})
+</script>
+</body>
+</html>
